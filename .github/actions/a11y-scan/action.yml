@@ -1,0 +1,132 @@
+name: Website accessibility scan
+description: Scan websites with Playwright and axe-core, save reports, and create or update GitHub issues.
+inputs:
+  urls:
+    description: Newline- or comma-separated URLs to scan.
+    required: true
+  repository:
+    description: Repository where issues are created (owner/name).
+    required: false
+    default: ${{ github.repository }}
+  token:
+    description: Token with Issues write permission in the target repository.
+    required: true
+  dry-run:
+    description: When true, do not create or update issues.
+    required: false
+    default: "true"
+  group-by:
+    description: Group findings by rule, page, or element.
+    required: false
+    default: rule
+  screenshots:
+    description: Save a full-page screenshot for each scanned page.
+    required: false
+    default: "true"
+  config-file:
+    description: Optional JSON file describing dynamic pages and interactions.
+    required: false
+    default: ""
+  login-url:
+    description: Optional login page URL for a simple form login.
+    required: false
+    default: ""
+  username:
+    description: Username for the simple form login. Use a GitHub secret.
+    required: false
+    default: ""
+  password:
+    description: Password for the simple form login. Use a GitHub secret.
+    required: false
+    default: ""
+  username-selector:
+    description: CSS selector for the username field.
+    required: false
+    default: 'input[name="username"], input[type="email"]'
+  password-selector:
+    description: CSS selector for the password field.
+    required: false
+    default: 'input[name="password"], input[type="password"]'
+  submit-selector:
+    description: CSS selector for the login submit button.
+    required: false
+    default: 'button[type="submit"], input[type="submit"]'
+  login-success-selector:
+    description: Optional selector that must appear after login.
+    required: false
+    default: ""
+  storage-state:
+    description: Optional path to a Playwright storageState JSON file.
+    required: false
+    default: ""
+  include-html:
+    description: Include a short HTML snippet in issue bodies (true/false).
+    required: false
+    default: "false"
+  max-issues:
+    description: Maximum new issues created in one run.
+    required: false
+    default: "20"
+  assign-copilot:
+    description: Assign created or updated issues to Copilot when enabled.
+    required: false
+    default: "false"
+  copilot-token:
+    description: User-to-server PAT with Copilot assignment permissions.
+    required: false
+    default: ""
+  copilot-repository:
+    description: Repository where Copilot should make changes (owner/name).
+    required: false
+    default: ""
+  copilot-base-branch:
+    description: Base branch for Copilot changes.
+    required: false
+    default: main
+  copilot-instructions:
+    description: Extra instructions for Copilot.
+    required: false
+    default: "Fix the accessibility issue, add or update tests, and open a pull request. Do not make unrelated changes."
+outputs:
+  report:
+    description: Path to the JSON report.
+    value: a11y-output/report.json
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: 22
+    - name: Install scanner dependencies
+      shell: bash
+      run: npm install --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund
+    - name: Run accessibility scan
+      shell: bash
+      env:
+        INPUT_URLS: ${{ inputs.urls }}
+        INPUT_REPOSITORY: ${{ inputs.repository }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_DRY_RUN: ${{ inputs.dry-run }}
+        INPUT_GROUP_BY: ${{ inputs.group-by }}
+        INPUT_SCREENSHOTS: ${{ inputs.screenshots }}
+        INPUT_CONFIG_FILE: ${{ inputs.config-file }}
+        INPUT_LOGIN_URL: ${{ inputs.login-url }}
+        INPUT_USERNAME: ${{ inputs.username }}
+        INPUT_PASSWORD: ${{ inputs.password }}
+        INPUT_USERNAME_SELECTOR: ${{ inputs.username-selector }}
+        INPUT_PASSWORD_SELECTOR: ${{ inputs.password-selector }}
+        INPUT_SUBMIT_SELECTOR: ${{ inputs.submit-selector }}
+        INPUT_LOGIN_SUCCESS_SELECTOR: ${{ inputs.login-success-selector }}
+        INPUT_STORAGE_STATE: ${{ inputs.storage-state }}
+        INPUT_INCLUDE_HTML: ${{ inputs.include-html }}
+        INPUT_MAX_ISSUES: ${{ inputs.max-issues }}
+        INPUT_ASSIGN_COPILOT: ${{ inputs.assign-copilot }}
+        INPUT_COPILOT_TOKEN: ${{ inputs.copilot-token }}
+        INPUT_COPILOT_REPOSITORY: ${{ inputs.copilot-repository }}
+        INPUT_COPILOT_BASE_BRANCH: ${{ inputs.copilot-base-branch }}
+        INPUT_COPILOT_INSTRUCTIONS: ${{ inputs.copilot-instructions }}
+        GITHUB_WORKSPACE: ${{ github.workspace }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+      run: node "$GITHUB_ACTION_PATH/src/scan.mjs"
+      working-directory: ${{ github.workspace }}
