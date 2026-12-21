@@ -1,0 +1,15 @@
+{
+  "name": "a11y-web-accessibility-action",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright and axe-core website accessibility scanner for GitHub Actions",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@octokit/rest": "^21.1.1",
+    "playwright": "^1.56.0"
+  }
+}

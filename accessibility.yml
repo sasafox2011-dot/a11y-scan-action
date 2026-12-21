@@ -1,0 +1,62 @@
+name: Accessibility scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "URLs to scan, separated by commas or new lines (blank uses the default URL)"
+        required: false
+        type: string
+      dry-run:
+        description: "Preview findings without creating or updating issues"
+        required: true
+        type: boolean
+        default: true
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: accessibility-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Run accessibility scan
+        uses: ./.github/actions/a11y-scan
+        with:
+          urls: ${{ inputs.urls || 'https://sa.zain.com/en' }}
+          repository: ${{ github.repository }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run || 'false' }}
+          group-by: rule
+          screenshots: "true"
+          config-file: .github/a11y-pages.json
+          # Optional simple form login. Store values as repository secrets.
+          # login-url: https://example.com/login
+          # username: ${{ secrets.A11Y_USERNAME }}
+          # password: ${{ secrets.A11Y_PASSWORD }}
+          # login-success-selector: "#account-menu"
+          # Optional Copilot assignment. Requires a user-to-server PAT secret.
+          # assign-copilot: "true"
+          # copilot-token: ${{ secrets.A11Y_PAT }}
+          # copilot-repository: ${{ github.repository }}
+          # copilot-base-branch: main
+
+      - name: Upload accessibility report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: accessibility-report
+          path: a11y-output/
+          if-no-files-found: ignore
+          retention-days: 30
