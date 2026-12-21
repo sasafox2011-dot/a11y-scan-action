@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       urls:
-        description: "URLs to scan, separated by commas or new lines (blank uses the default URL)"
+        description: "URLs to scan, separated by commas or new lines (https://sa.zain.com/en)"
         required: false
         type: string
       dry-run:
