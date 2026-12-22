@@ -103,7 +103,7 @@ runs:
       run: npm install --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund
     - name: Install Playwright Chromium
       shell: bash
-      run: "$GITHUB_ACTION_PATH/node_modules/.bin/playwright" install --with-deps chromium
+      run: '"$GITHUB_ACTION_PATH/node_modules/.bin/playwright" install --with-deps chromium'
     - name: Run accessibility scan
       shell: bash
       env:
